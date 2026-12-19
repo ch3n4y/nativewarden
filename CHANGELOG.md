@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Browser extension:** The extension is now in Simplified Chinese when your browser is set to Chinese.
 - **Windows:** The app is now in Simplified Chinese when Windows is set to Chinese.
+- **macOS:** The app is now in Simplified Chinese when your Mac is set to Chinese.
 
 ## [0.1.3] - 2026-12-19
 

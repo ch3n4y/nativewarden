@@ -1,8 +1,8 @@
 # Live UI integration tests against a real Vaultwarden test server: 2FA login, vault
-# browsing, item details, TOTP codes, clipboard clearing, search, master password reprompt,
-# CRUD for all item types, attachments, folders, Sends, settings, password generator,
-# SSH agent, session lock, tampered settings reset, logout, a login's passkey, and scanning an
-# authenticator key from a QR code on the screen.
+# browsing, shortcut tooltips, item details, TOTP codes, clipboard clearing, search, master
+# password reprompt, CRUD for all item types, attachments, folders, Sends, settings,
+# password generator, SSH agent, session lock, tampered settings reset, logout, a login's
+# passkey, and scanning an authenticator key from a QR code on the screen.
 #
 # Expects three accounts seeded by `nw-testkit` (normally prepared by `..\live-tests.ps1`):
 # - 2FA + reprompt account: NW_TEST_SERVER, NW_TEST_EMAIL, NW_TEST_PASSWORD, NW_TEST_CODE
@@ -160,10 +160,12 @@ function Test-OutOfSight {
     [NwSelecting]::DwmGetWindowAttribute([IntPtr]$script:App.MainWindowHandle, 14, [ref]$cloaked, 4) | Out-Null
     $cloaked -ne 0
 }
-# Presses and lets go of a key with real keyboard input.
-function Send-Key([byte]$Key) {
+# Presses and lets go of a key with real keyboard input, holding the keys $With (such as Ctrl) down.
+function Send-Key([byte]$Key, [byte[]]$With = @()) {
+    foreach ($held in $With) { [NwSelecting]::keybd_event($held, 0, 0, [UIntPtr]::Zero) }
     [NwSelecting]::keybd_event($Key, 0, 0, [UIntPtr]::Zero)
     [NwSelecting]::keybd_event($Key, 0, 2, [UIntPtr]::Zero)
+    foreach ($held in $With) { [NwSelecting]::keybd_event($held, 0, 2, [UIntPtr]::Zero) }
 }
 # Saves a picture of the whole primary screen, as the user sees it, when NW_RENDER_DIR is set.
 function Save-Screen([string]$Name) {
@@ -307,6 +309,31 @@ Invoke-Test $Platform $Configuration {
     Invoke-Pressed 'SyncButton'
     Wait-Until 'sync completed' { (Get-Said 'Status') -like 'Synced*' } 30
     Save-Picture 'vault'
+
+    Step 'showing button shortcuts but no tooltip for window-wide ones'
+    # A button's tooltip shows its shortcut. Ctrl+F belongs to no control, so it opens no tooltip
+    # where the pointer rests, nor when it moves keyboard focus into the search box.
+    $button = (Need 'SyncButton').Current.BoundingRectangle
+    Move-PointerAway -Seen
+    Start-Sleep -Milliseconds 500
+    Move-Mouse ([int]($button.Left + $button.Width / 2)) ([int]($button.Top + $button.Height / 2))
+    Wait-Until 'F5 tooltip on the Sync button' { (Get-ToolTips) -contains 'F5' } 10
+    $row = (Get-Rows 'Items')[1].Current.BoundingRectangle
+    Move-PointerAway -Seen
+    Start-Sleep -Milliseconds 500
+    foreach ($nudge in 0..3) {
+        Move-Mouse ([int]($row.Left + $row.Width / 2) + $nudge) ([int]($row.Top + $row.Height / 2))
+        Start-Sleep -Milliseconds 50
+    }
+    Start-Sleep -Milliseconds 2000
+    Assert-Equal (Get-ToolTips).Count 0 'Tooltips open while the pointer rests on a list row'
+    $control = 0x11
+    Send-Key 0x46 $control
+    Wait-Until 'Ctrl+F focuses the search box' { (Find 'TextBox' (Need 'Search')).Current.HasKeyboardFocus } 10
+    Start-Sleep -Milliseconds 2500
+    $tips = Get-ToolTips
+    Assert-True ($tips.Count -eq 0) "no tooltip after Ctrl+F, but saw: $($tips -join ', ')"
+    Move-PointerAway -Seen
 
     Step 'configuring 10-second clipboard auto-clear'
     Open-Settings 'Security'
@@ -766,7 +793,7 @@ Invoke-Test $Platform $Configuration {
     Invoke-Pressed 'Cancel'
     Wait-Until 'detail view restored' { Test-Shown 'CommandEdit' } 10
 
-    Step 'creating a secure note, card, identity, and SSH key'
+    Step 'creating a secure note of several lines'
     $edit = [Windows.Automation.ControlType]::Edit
     $choices = [Windows.Automation.ControlType]::ComboBox
     Invoke-Pressed 'NewButton'
@@ -774,13 +801,27 @@ Invoke-Test $Platform $Configuration {
     Invoke-Pressed 'NewSecureNote'
     Wait-Until 'New secure note editor' { (Get-Said 'EditorTitle') -eq 'New secure note' } 15
     Set-Typed 'EditorName' 'Recipe'
-    Set-TypedCalled 'Notes' 'Flour, water, salt.'
+    Set-TypedCalled 'Notes' "Flour`nwater`nsalt"
     Wait-Until 'Save enabled' { Test-Enabled 'Save' } 10
     Invoke-Pressed 'Save'
     Wait-Until 'Recipe saved' { (Get-Said 'DetailName') -eq 'Recipe' } 60
     Assert-Equal (Get-Said 'DetailPlace') 'Secure note' 'Secure note type'
-    Assert-Equal (Get-Said 'Field0.Value') 'Flour, water, salt.' 'Secure note body'
+    # The box ends its lines with carriage returns; the note is saved with line feeds.
+    Assert-Equal (Get-Said 'Field0.Value') "Flour`nwater`nsalt" 'Secure note body'
 
+    Step 'editing a secure note of several lines'
+    Invoke-Pressed 'CommandEdit'
+    Wait-Until 'Edit secure note editor' { (Get-Said 'EditorTitle') -eq 'Edit secure note' } 15
+    $notes = (Find-Called 'Notes' $edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    Assert-Equal (($notes.Current.Value -split "`r`n|`r|`n") -join ' / ') 'Flour / water / salt' 'Every line of the note in the editor'
+    Save-Picture 'editor-note'
+    $notes.SetValue($notes.Current.Value + "`nyeast")
+    Wait-Until 'Save enabled' { Test-Enabled 'Save' } 10
+    Invoke-Pressed 'Save'
+    Wait-Until 'edited note saved' { Test-Shown 'CommandEdit' } 60
+    Assert-Equal (Get-Said 'Field0.Value') "Flour`nwater`nsalt`nyeast" 'Secure note body after adding a line'
+
+    Step 'creating a card, identity, and SSH key'
     Invoke-Pressed 'NewButton'
     Wait-Until 'New item menu' { Find 'NewCard' } 10
     Invoke-Pressed 'NewCard'

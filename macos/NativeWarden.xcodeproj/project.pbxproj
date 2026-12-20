@@ -606,6 +606,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = NativeWarden;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 the nativewarden contributors. Licensed under the GNU General Public License, version 3 or later.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "NativeWarden uses this to reach your server when it is on your local network, such as a Vaultwarden server on a NAS.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -635,6 +636,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = NativeWarden;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 the nativewarden contributors. Licensed under the GNU General Public License, version 3 or later.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "NativeWarden uses this to reach your server when it is on your local network, such as a Vaultwarden server on a NAS.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -741,6 +743,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = NativeWarden;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 the nativewarden contributors. Licensed under the GNU General Public License, version 3 or later.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "NativeWarden uses this to reach your server when it is on your local network, such as a Vaultwarden server on a NAS.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -772,6 +775,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = NativeWarden;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 the nativewarden contributors. Licensed under the GNU General Public License, version 3 or later.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "NativeWarden uses this to reach your server when it is on your local network, such as a Vaultwarden server on a NAS.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

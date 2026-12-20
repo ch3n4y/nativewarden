@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Browser extension:** The extension is now in Simplified Chinese when your browser is set to Chinese.
 - **Windows:** The app is now in Simplified Chinese when Windows is set to Chinese.
 - **macOS:** The app is now in Simplified Chinese when your Mac is set to Chinese.
+### Fixed
+
+- **Windows:** A `Ctrl+F` tooltip no longer pops up while the search box has the focus. The search box itself no longer shows the shortcut when you point at it; buttons still show theirs, such as `F5` on Sync.
+- **macOS:** When your server is on your local network, the macOS prompt asking whether NativeWarden may find devices on local networks now says why it needs to.
+- **Windows:** Editing an item now shows all of its notes, such as a secure note's text, instead of only the first line, so changing them no longer throws the other lines away. The same goes for the text of a Send and for an SSH private key.
+- **Windows:** Line breaks you type in notes or in the text of a Send are now saved as the line feeds Bitwarden's own apps use, instead of carriage returns.
 
 ## [0.1.3] - 2026-12-19
 
